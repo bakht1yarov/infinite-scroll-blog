@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; }
+  header { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+  .logo { font-size: 1.4rem; font-weight: 800; color: #6c5ce7; }
+  nav a { margin-left: 1.5rem; text-decoration: none; color: #636e72; font-size: 0.9rem; }
+  nav a:hover { color: #6c5ce7; }
+  .hero { background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff; padding: 4rem 2rem; text-align: center; }
+  .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+  .hero p { font-size: 1.1rem; opacity: 0.85; max-width: 500px; margin: 0 auto 1.5rem; }
+  .search-bar { display: flex; max-width: 400px; margin: 0 auto; }
+  .search-bar input { flex: 1; padding: 0.8rem 1.2rem; border: none; border-radius: 12px 0 0 12px; font-size: 0.9rem; outline: none; }
+  .search-bar button { padding: 0.8rem 1.2rem; background: #2d3436; color: #fff; border: none; border-radius: 0 12px 12px 0; cursor: pointer; }
+  .cats { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 1.5rem; }
+  .cat-btn { padding: 6px 16px; border-radius: 20px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: all 0.2s; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem 2rem; }
+  .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+  .post-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+  .post-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .post-img { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+  .featured .post-card:first-child .post-img { height: 280px; font-size: 6rem; }
+  .post-body { padding: 1.2rem; }
+  .post-tag { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; margin-bottom: 8px; }
+  .post-title { font-size: 1rem; font-weight: 700; color: #2d3436; line-height: 1.4; margin-bottom: 6px; }
+  .post-excerpt { font-size: 0.83rem; color: #636e72; line-height: 1.6; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .post-meta { display: flex; justify-content: space-between; align-items: center; }
+  .author { display: flex; align-items: center; gap: 6px; }
+  .av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+  .author-name { font-size: 0.78rem; color: #636e72; }
+  .post-date { font-size: 0.72rem; color: #aaa; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 1.2rem; }
+  .loader { text-align: center; padding: 2rem; color: #aaa; }
+  .loader .dots { display: inline-flex; gap: 6px; }
+  .loader .dots span { width: 8px; height: 8px; background: #6c5ce7; border-radius: 50%; animation: bounce 1s infinite; }
+  .loader .dots span:nth-child(2) { animation-delay: 0.15s; }
+  .loader .dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%,80%,100%{opacity:0.3;transform:scale(0.8)}40%{opacity:1;transform:scale(1)} }
+  .end-msg { text-align: center; padding: 2rem; color: #aaa; font-size: 0.9rem; }
+  @media(max-width:600px){ .featured{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📝 UzBlog</div>
+  <nav>
+    <a href="#">Bosh sahifa</a>
+    <a href="#">Kategoriyalar</a>
+    <a href="#">Muallif</a>
+    <a href="#">Biz haqimizda</a>
+  </nav>
+</header>
+<div class="hero">
+  <h1>Bilim va Ilhom</h1>
+  <p>Zamonaviy texnologiya, ilm-fan va san'at haqida eng so'nggi maqolalar</p>
+  <div class="search-bar">
+    <input type="text" placeholder="Maqola qidirish...">
+    <button>🔍</button>
+  </div>
+</div>
+<div class="cats" id="catBar"></div>
+<div class="container">
+  <div class="featured" id="featured"></div>
+  <div class="grid" id="grid"></div>
+  <div class="loader" id="loader"><div class="dots"><span></span><span></span><span></span></div> Yuklanmoqda...</div>
+  <div class="end-msg" id="endMsg" style="display:none">✅ Barcha maqolalar ko'rsatildi</div>
+</div>
+<script>
+const cats = [
+  {label:'Barchasi',color:'#6c5ce7',bg:'#f0eeff'},
+  {label:'Texnologiya',color:'#0984e3',bg:'#e3f2fd'},
+  {label:'Ilm-fan',color:'#00b894',bg:'#e8f8f5'},
+  {label:'San\'at',color:'#e84393',bg:'#fce4ec'},
+  {label:'Sog\'liq',color:'#e17055',bg:'#fbe9e7'},
+  {label:'Ta\'lim',color:'#fdcb6e',bg:'#fffde7'},
+];
+const authors = [
+  {name:'Alisher N.', icon:'👨‍💻', color:'#bbdefb'},
+  {name:'Malika R.', icon:'👩‍🔬', color:'#f8bbd0'},
+  {name:'Jasur T.', icon:'🧑‍🎨', color:'#c8e6c9'},
+  {name:'Nodira X.', icon:'👩‍💼', color:'#ffe0b2'},
+];
+const titles = [
+  'JavaScript ning yangi xususiyatlari','Sun\'iy intellekt va kelajak','Kvant kompyuterlar nima?','CSS animatsiyalar yaxshilash','Python bilan ma\'lumot tahlili','Elektromobillar nega kelajak?','Inson miyasi sirli dunyo','Raqamli san\'at yaratish','Blockchain texnologiyasi','Sog\'lom dasturchi bo\'lish','Uzbekistonda tech industryasi','Open source loyihalar','Machine Learning asoslari','Web accessibility ahamiyati','Kiberxavfsizlik asoslari',
+];
+const excerpts = [
+  'Bu maqolada eng yangi va qiziqarli texnologiyalar haqida batafsil ma\'lumot beriladi.',
+  'Zamonaviy dunyoda bu soha tez rivojlanib, yangi imkoniyatlar yaratmoqda.',
+  'Mutaxassislar fikriga ko\'ra, bu yo\'nalish kelajakda katta ahamiyat kasb etadi.',
+  'Tadqiqotchilar yangi kashfiyotlar qilishda davom etmoqda va natijalar hayratlanarli.',
+];
+let page = 0, loading = false, allLoaded = false, total = 40;
+function randCat() { return cats[1 + Math.floor(Math.random()*(cats.length-1))]; }
+function randAuthor() { return authors[Math.floor(Math.random()*authors.length)]; }
+function randDate() { const d=['Bugun','Kecha','2 kun oldin','3 kun oldin','1 hafta oldin']; return d[Math.floor(Math.random()*d.length)]; }
+function makeCard(i, big=false) {
+  const cat = randCat(), author = randAuthor(), title = titles[i%titles.length], excerpt = excerpts[i%excerpts.length];
+  const bg = ['#e3f2fd','#fce4ec','#e8f5e9','#fff3e0','#f3e5f5','#e0f7fa','#fff8e1'];
+  const icons = ['📱','🔬','🎨','💡','🌱','⚡','🧬','🤖','🎓','💻'];
+  return `<div class="post-card">
+    <div class="post-img" style="background:${bg[i%bg.length]}">${icons[i%icons.length]}</div>
+    <div class="post-body">
+      <span class="post-tag" style="color:${cat.color};background:${cat.bg}">${cat.label}</span>
+      <div class="post-title">${title}</div>
+      <div class="post-excerpt">${excerpt}</div>
+      <div class="post-meta">
+        <div class="author"><div class="av" style="background:${author.color}">${author.icon}</div><span class="author-name">${author.name}</span></div>
+        <span class="post-date">${randDate()}</span>
+      </div>
+    </div>
+  </div>`;
+}
+document.getElementById('catBar').innerHTML = cats.map(c => `<button class="cat-btn" style="color:${c.color};background:${c.bg}" onclick="filterCat('${c.label}',this)">${c.label}</button>`).join('');
+// Featured posts
+document.getElementById('featured').innerHTML = `<div style="grid-column:span 1">${makeCard(0,true)}</div><div style="display:flex;flex-direction:column;gap:1rem">${makeCard(1)}${makeCard(2)}</div>`;
+function loadMore() {
+  if (loading || allLoaded) return;
+  loading = true;
+  document.getElementById('loader').style.display = 'block';
+  setTimeout(() => {
+    const grid = document.getElementById('grid');
+    const batch = 6;
+    const start = page * batch + 3;
+    for (let i = start; i < start + batch && i < total; i++) {
+      grid.insertAdjacentHTML('beforeend', makeCard(i));
+    }
+    page++;
+    loading = false;
+    if (start + batch >= total) { allLoaded = true; document.getElementById('loader').style.display='none'; document.getElementById('endMsg').style.display='block'; }
+    else document.getElementById('loader').style.display = 'none';
+  }, 800);
+}
+function filterCat(cat, btn) { document.querySelectorAll('.cat-btn').forEach(b=>b.style.fontWeight='400'); btn.style.fontWeight='700'; }
+const observer = new IntersectionObserver(entries => { if(entries[0].isIntersecting) loadMore(); }, { rootMargin:'200px' });
+observer.observe(document.getElementById('loader'));
+loadMore();
+</script>
+</body>
+</html>
